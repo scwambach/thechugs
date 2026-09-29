@@ -100,9 +100,9 @@ export const Gallery = ({ images }: GalleryProps) => {
 
       <div>
         <div className="items">
-          {images.map((image) => (
+          {images.map((image, index) => (
             <button
-              key={`${image.src}`}
+              key={`${image.src}-${index}`}
               onClick={() => {
                 setIsOpening(true)
                 setActiveImage(image)

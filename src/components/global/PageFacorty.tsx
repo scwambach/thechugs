@@ -15,7 +15,7 @@ export const PageFactory = ({ components }: { components: any[] }) => {
     <div className="innerPage">
       {(isEventsEmpty ? sansEventsComponents : components).map(
         (component: any, index: number) => (
-          <Fragment key={component._key}>
+          <Fragment key={component._key + index}>
             {component._type === 'events' &&
             component.events &&
             component.events.length === 0 ? null : (

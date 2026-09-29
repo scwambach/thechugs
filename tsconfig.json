@@ -8,6 +8,7 @@
     ],
     "allowJs": true,
     "skipLibCheck": true,
+    "rootDir": ".",
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
