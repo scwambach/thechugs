@@ -4,9 +4,13 @@ import { printful } from '@lib/printful-client'
 import { toSnipcartError } from '@lib/printful'
 import type { PrintfulShippingItem } from '@utils/storeTypes'
 import { isBeerFundItem } from '@utils/beerFund'
+import { client } from '@utils/client'
+import {
+  selfShippedRatesQuery,
+  selfShippedShippingCost,
+  type ShippingRateDoc,
+} from '@lib/shipping'
 import { NextResponse } from 'next/server'
-
-const physicalItemShippingCosts: any = 6.99
 
 interface SnipcartRequest extends NextApiRequest {
   body: {
@@ -67,15 +71,13 @@ export async function POST(req: Request) {
   }
 
   const printfulItems: any[] = []
-  let hasPhysicalItems = false
+  const selfShippedItems: any[] = []
 
   shippableItems.forEach((item: any) => {
     item?.customFields?.forEach((field: any) => {
       if (field.name === 'PrintfulProduct') {
         if (field.value === 'true') printfulItems.push(item)
-        if (field.value === 'false') {
-          hasPhysicalItems = true
-        }
+        if (field.value === 'false') selfShippedItems.push(item)
       }
     })
   })
@@ -88,6 +90,24 @@ export async function POST(req: Request) {
   )
 
   try {
+    // Self-shipped items charge the per-unit rate set on their merch doc.
+    let selfShippedCost = 0
+    if (selfShippedItems.length > 0) {
+      const docs: ShippingRateDoc[] = await client.fetch(
+        selfShippedRatesQuery,
+        {
+          ids: selfShippedItems.map((item: any) => item.id),
+        }
+      )
+      selfShippedCost = selfShippedShippingCost(
+        selfShippedItems.map((item: any) => ({
+          id: item.id,
+          quantity: item.quantity,
+        })),
+        docs
+      )
+    }
+
     if (printfulShippingItems.length > 0) {
       const { result } = await printful.post('shipping/rates', {
         recipient,
@@ -95,7 +115,7 @@ export async function POST(req: Request) {
       })
 
       const rates = result.map((rate: any) => ({
-        cost: roundShippingCost(rate.rate, hasPhysicalItems),
+        cost: roundShippingCost(Number(rate.rate) + selfShippedCost),
         description: rate.name,
         userDefinedId: rate.id,
         guaranteedDaysToDelivery: rate.maxDeliveryDays,
@@ -105,8 +125,9 @@ export async function POST(req: Request) {
     } else {
       const rates = [
         {
-          cost: physicalItemShippingCosts,
-          description: 'Flat Rate',
+          cost: selfShippedCost,
+          description:
+            selfShippedCost > 0 ? 'Standard Shipping' : 'Free Shipping',
           userDefinedId: 'SNAILMAIL',
           guaranteedDaysToDelivery: 10,
         },
@@ -130,7 +151,5 @@ export async function POST(req: Request) {
   }
 }
 
-const roundShippingCost = (cost: number, hasPhysicalItems: boolean) => {
-  const newCost = hasPhysicalItems ? cost * 1 + physicalItemShippingCosts : cost
-  return (Math.round(newCost * 100) / 100).toFixed(2)
-}
+const roundShippingCost = (cost: number) =>
+  (Math.round(cost * 100) / 100).toFixed(2)
