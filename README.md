@@ -139,6 +139,7 @@ SANITY_API_TOKEN=your_token
 
 # Snipcart
 NEXT_PUBLIC_SNIPCART_API_KEY=your_snipcart_key
+SNIPCART_SECRET_API_KEY=your_snipcart_secret_key
 
 # Printful
 PRINTFUL_API_KEY=your_printful_key

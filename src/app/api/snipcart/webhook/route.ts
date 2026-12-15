@@ -1,52 +1,28 @@
-import type { NextApiRequest, NextApiResponse } from 'next'
-
 import createOrder from '@lib/create-order'
 import { toSnipcartError } from '@lib/printful'
+import { isFromSnipcart } from '@lib/verify-snipcart-request'
 
-import type { SnipcartRequest, SnipcartWebhookEvent } from '@utils/storeTypes'
 import { NextResponse } from 'next/server'
 
 export async function POST(req: Request) {
-  const allowedEvents: SnipcartWebhookEvent[] = [
-    'order.completed',
-    'customauth:customer_updated',
-  ]
-
-  const data = await req.json()
-  const { eventName, content } = data
-
-  if (req.method !== 'POST' || !allowedEvents.includes(eventName))
-    return NextResponse.json(
-      {
-        errors: [
-          {
-            key: 'Not allowed',
-            message: 'Not allowed',
-          },
-        ],
-      },
-      { status: 400 }
-    )
-
-  // if (!token) return res.status(401).json({ message: "Not Authorized" });
-
-  // try {
-  //   const verifyToken = await fetch(
-  //     `https://app.snipcart.com/api/requestvalidation/${token}`
-  //   );
-
-  //   if (!verifyToken.ok)
-  //     return res.status(401).json({ message: "Not Authorization" });
-  // } catch (err) {
-  //   console.log(err);
-  //   return res
-  //     .status(500)
-  //     .json({ message: "Unable to verify Snipcart webhook token" });
-  // }
+  const { eventName, content } = await req.json()
 
   try {
     switch (eventName) {
       case 'order.completed':
+        if (!(await isFromSnipcart(req.headers.get('x-snipcart-requesttoken'))))
+          return NextResponse.json(
+            {
+              errors: [
+                {
+                  key: 'Not authorized',
+                  message: 'Snipcart did not recognise this request token',
+                },
+              ],
+            },
+            { status: 401 }
+          )
+
         await createOrder(content)
         break
       case 'customauth:customer_updated':
@@ -62,7 +38,9 @@ export async function POST(req: Request) {
           { status: 200 }
         )
       default:
-        throw new Error('No such event handler exists')
+        // Snipcart sends every order event here and logs anything but a 200 as
+        // a failure, so acknowledge the ones the site has no use for.
+        return NextResponse.json({}, { status: 200 })
     }
 
     return NextResponse.json(
