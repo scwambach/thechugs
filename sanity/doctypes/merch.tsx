@@ -127,6 +127,16 @@ export const merch = defineType({
       hidden: ({ parent }: any) => !!parent.productId,
     }),
     defineField({
+      name: 'shippingRate',
+      title: 'Shipping Rate',
+      description:
+        'Shipping charged for each unit of this item in the cart, in USD. Leave empty to use the default ($6.99).',
+      type: 'number',
+      validation: (Rule: any) => Rule.min(0).precision(2),
+      // Printful items are quoted by Printful at checkout.
+      hidden: ({ parent }: any) => !!parent.productId,
+    }),
+    defineField({
       name: 'outOfStockMsg',
       title: 'Out of Stock Message',
       type: 'string',
