@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 import { printful } from '@lib/printful-client'
+import { toSnipcartError } from '@lib/printful'
 import type { SnipcartTaxItem, PrintfulShippingItem } from '@utils/storeTypes'
 import { isBeerFundItem } from '@utils/beerFund'
 import { NextRequest, NextResponse } from 'next/server'
@@ -109,10 +110,10 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         errors: [
-          {
-            key: error?.reason,
-            message: error?.message,
-          },
+          toSnipcartError(error, {
+            key: 'tax_error',
+            message: 'We could not calculate taxes for this order.',
+          }),
         ],
       },
       { status: 200 }

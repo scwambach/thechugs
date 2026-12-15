@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 import createOrder from '@lib/create-order'
+import { toSnipcartError } from '@lib/printful'
 
 import type { SnipcartRequest, SnipcartWebhookEvent } from '@utils/storeTypes'
 import { NextResponse } from 'next/server'
@@ -76,14 +77,17 @@ export async function POST(req: Request) {
       { status: 200 }
     )
   } catch (err) {
+    // For order.completed this is usually Printful refusing the order in
+    // create-order, so the customer has paid and nothing was sent to Printful.
+    // Put Printful's reason in the response so Snipcart's webhook log shows it.
     console.log(err)
     return NextResponse.json(
       {
         errors: [
-          {
+          toSnipcartError(err, {
             key: 'Error',
             message: 'Something went wrong',
-          },
+          }),
         ],
       },
       { status: 500 }

@@ -1,6 +1,7 @@
 import type { NextApiRequest } from 'next'
 
 import { printful } from '@lib/printful-client'
+import { toSnipcartError } from '@lib/printful'
 import type { PrintfulShippingItem } from '@utils/storeTypes'
 import { isBeerFundItem } from '@utils/beerFund'
 import { NextResponse } from 'next/server'
@@ -113,13 +114,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ rates: rates }, { status: 200 })
     }
   } catch (error: any) {
+    console.log(error)
+
     return NextResponse.json(
       {
         errors: [
-          {
-            key: error?.reason,
-            message: error?.message,
-          },
+          toSnipcartError(error, {
+            key: 'shipping_error',
+            message: 'We could not get shipping rates for this order.',
+          }),
         ],
       },
       { status: 200 }
