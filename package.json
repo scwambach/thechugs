@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@next/third-parties": "^16.5.3",
-    "@portabletext/react": "^8.0.2",
+    "@portabletext/react": "^8.0.3",
     "@portabletext/types": "^4.0.3",
     "@sanity/client": "^8.18.0",
     "@sanity/image-url": "^2.2.0",
@@ -39,7 +39,7 @@
     "next-sanity": "^13.5.2",
     "next-seo": "^7.3.0",
     "nextjs-google-analytics": "^2.3.7",
-    "nodemailer": "^10.6.10",
+    "nodemailer": "^10.6.11",
     "printful-request": "^2.0.0",
     "puppeteer": "^25.19.0",
     "react": "^19.3.1",
