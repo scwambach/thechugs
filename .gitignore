@@ -39,3 +39,7 @@ next-env.d.ts
 storybook-static
 build-storybook.log
 chromatic.log
+
+# Google key files
+googlecreds*.json
+*service-account*.json

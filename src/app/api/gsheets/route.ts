@@ -14,12 +14,19 @@ const getDataFromGoogleSheet = async (): Promise<
   sheets_v4.Schema$ValueRange['values']
 > => {
   try {
+    // The old NEXT_PUBLIC_ names still work, but a private key should never
+    // use that prefix: Next.js can put those values in the browser.
+    const clientEmail =
+      process.env.GOOGLE_SHEETS_CLIENT_EMAIL ||
+      process.env.NEXT_PUBLIC_GOOGLE_SHEETS_CLIENT_EMAIL
+    const privateKey =
+      process.env.GOOGLE_SHEETS_PRIVATE_KEY ||
+      process.env.NEXT_PUBLIC_GOOGLE_SHEETS_PRIVATE_KEY
+
     // Create a new JWT client with your credentials
     const authClient = new JWT({
-      email: process.env.NEXT_PUBLIC_GOOGLE_SHEETS_CLIENT_EMAIL,
-      key: process.env.NEXT_PUBLIC_GOOGLE_SHEETS_PRIVATE_KEY?.split(
-        String.raw`\n`
-      ).join('\n'),
+      email: clientEmail,
+      key: privateKey?.split(String.raw`\n`).join('\n'),
       scopes: SCOPES,
     })
 

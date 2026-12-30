@@ -144,8 +144,10 @@ SNIPCART_SECRET_API_KEY=your_snipcart_secret_key
 # Printful
 PRINTFUL_API_KEY=your_printful_key
 
-# Google (if using sheets/analytics)
-GOOGLE_CREDENTIALS=your_credentials
+# Google Sheets (never commit the key file)
+NEXT_PUBLIC_SPREADSHEET_ID=your_sheet_id
+GOOGLE_SHEETS_CLIENT_EMAIL=your_service_account_email
+GOOGLE_SHEETS_PRIVATE_KEY=your_private_key
 
 # Email
 EMAIL_HOST=your_email_host
